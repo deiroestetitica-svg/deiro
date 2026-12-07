@@ -58,8 +58,8 @@ function appliedCombos(chosen) {
 // ===== Loja: linha Vonixx =====
 // Para colocar preço, troque null pelo valor. Exemplo: { size: '500 ml', price: 39.9 }
 // Enquanto o preço estiver null, o site mostra "Consulte o valor".
-// Margem sobre o preço da Zapluscar (1x no cartão, consultado em 07/12/2026). 1.03 = 3% a mais.
-const MARKUP = 1.03;
+// Margem sobre o preço da Zapluscar (1x no cartão, consultado em 07/12/2026). 1.04 = 4% a mais.
+const MARKUP = 1.04;
 // Cada tamanho: '500 ml' (sem preço = "Consulte o valor") ou ['500 ml', 27.99] (preço base da Zapluscar)
 const v = (...items) => items.map(it => Array.isArray(it)
   ? { size: it[0], price: it[1] == null ? null : Math.round(it[1] * MARKUP * 100) / 100 }
@@ -67,7 +67,7 @@ const v = (...items) => items.map(it => Array.isArray(it)
 const products = [
   // Lavagem
   { id: 'vfloc', name: 'V-Floc', desc: 'Shampoo automotivo neutro super concentrado', category: 'lavagem', variants: v(['500 ml', 27.99], ['1,5 L', 55.99], ['5 L', 139.99]), tag: 'Mais vendido' },
-  { id: 'vmol', name: 'V-Mol', desc: 'Shampoo desincrustante para barro e sujeira pesada', category: 'lavagem', variants: v('500 ml', ['1,5 L', 42.99], ['5 L', 86.67]), tag: 'Mais vendido' },
+  { id: 'vmol', name: 'V-Mol', desc: 'Shampoo desincrustante para barro e sujeira pesada', category: 'lavagem', variants: v(['500 ml', 19.9], ['1,5 L', 42.99], ['5 L', 86.67]), tag: 'Mais vendido' },
   { id: 'motov', name: 'Moto-V', desc: 'Lava motos concentrado', category: 'lavagem', variants: v(['500 ml', 26.44], ['1,5 L', 56.18]) },
   { id: 'vecopro', name: 'V-Eco Pro', desc: 'Lavagem a seco, sem enxágue', category: 'lavagem', variants: v(['1,5 L', 59.24]) },
   { id: 'hydroxwash', name: 'Hydrox Wash', desc: 'Lava autos da linha Hydrox', category: 'lavagem', variants: v(['500 ml', 86.9]) },
@@ -112,6 +112,7 @@ const products = [
   { id: 'hybridwax', name: 'Carnaúba Hybrid Wax', desc: 'Cera de carnaúba híbrida em pasta', category: 'ceras', variants: v('120 ml', ['240 ml', 68.99]), shape: 'jar' },
   { id: 'tokfinal', name: 'Tok Final', desc: 'Cera líquida de carnaúba para manutenção do brilho', category: 'ceras', variants: v(['500 ml', 28.99]) },
   { id: 'carnaubaplus', name: 'Carnaúba Plus', desc: 'Cera líquida limpadora com carnaúba', category: 'ceras', variants: v(['500 ml', 29.54], ['1,5 L', 66.37]) },
+  { id: 'carnaubaexpress', name: 'Carnaúba Express Ultra', desc: 'Cera líquida 2 em 1 para pintura e plásticos', category: 'ceras', variants: v(['1,5 L', 77.2]) },
   { id: 'native', name: 'Native Spray Wax', desc: 'Cera spray com carnaúba', category: 'ceras', variants: v(['500 ml', 49.99]) },
   { id: 'allinone', name: 'Blend All in One', desc: 'Cera tudo em um', category: 'ceras', variants: v(['240 ml', 60.9], ['500 ml', 88.19]) },
   { id: 'spell', name: 'Spell', desc: 'Selante de brilho e proteção instantâneos', category: 'ceras', variants: v(['500 ml', 54.67]) },
@@ -122,11 +123,25 @@ const products = [
   // Acessórios
   { id: 'aplicador', name: 'Aplicador de Espuma', desc: 'Para cera, renovador de plásticos e pneus', category: 'acessorios', variants: v('2 unidades') },
   { id: 'aplicadorergo', name: 'Aplicador de Espuma Ergonômico', desc: 'Encaixe na mão para aplicar produtos', category: 'acessorios', variants: v('1 unidade') },
-  { id: 'toalha', name: 'Toalha de Microfibra', desc: 'Para acabamento e remoção de cera', category: 'acessorios', variants: v('40 x 40 cm') },
+  { id: 'toalha', name: 'Toalha de Microfibra Dois Lados', desc: 'Para acabamento e remoção de cera', category: 'acessorios', variants: v('40 x 40 cm') },
   { id: 'toalhamaxx', name: 'Toalha de Secagem Maxx', desc: 'Alta absorção para secar sem marcas', category: 'acessorios', variants: v('50 x 90 cm') },
   { id: 'luva', name: 'Luva de Microfibra Dupla Ação', desc: 'Para lavar a pintura com segurança', category: 'acessorios', variants: v('1 unidade') },
   { id: 'pinceis', name: 'Kit 5 Pincéis de Detalhamento', desc: 'Kit com 5 pincéis para detalhes internos ou externos', category: 'acessorios', variants: v(['Externo', 54.03], ['Interno', 54.03]) }
 ];
+
+// Fotos dos produtos (pasta assets/produtos). Produto sem foto continua com o desenho do frasco.
+const PHOTO = {
+  vfloc: 'vfloc', vmol: 'vmol', motov: 'motov', vecopro: 'vecopro', sintrafast: 'sintrafast', sintrapro: 'sintrapro', intense: 'intense',
+  verse: 'verse', extractus: 'extractus', sanitizante: 'sanitizante', higicouro: 'higicouro', hidracouro: 'hidracouro', prizm: 'prizm',
+  delet: 'delet', revox: 'revox', shiny: 'shiny', restaurax: 'restaurax', vexus: 'vexus', impact: 'impact', citron: 'citron', verom: 'verom',
+  verniz: 'verniz', izer: 'izer', strike: 'strike', blendspray: 'blendspray', blendblack: 'blendblack', blendpaste: 'blendpaste',
+  hybridwax: 'hybridwax', tokfinal: 'tokfinal', carnaubaplus: 'carnaubaplus', carnaubaexpress: 'carnaubaexpress', native: 'native',
+  allinone: 'allinone', spell: 'spell', v80: 'v80', sio2pro: 'sio2pro', aplicador: 'aplicador', toalha: 'toalha', toalhamaxx: 'toalhamaxx',
+  luva: 'luva', pinceis: 'pinceis'
+};
+// Foto diferente para um tamanho específico
+const PHOTO_SIZE = { vmol: { '500 ml': 'vmol-500', '5 L': 'vmol-5l' }, verse: { '1,5 L': 'verse-15' }, delet: { '5 L': 'delet-5l' }, pinceis: { 'Interno': 'pinceis-interno' } };
+function photoOf(id, size) { const f = (PHOTO_SIZE[id] && PHOTO_SIZE[id][size]) || PHOTO[id]; return f ? `assets/produtos/${f}.webp` : ''; }
 
 const categoryNames = { lavagem: 'Lavagem', interno: 'Interno', vidros: 'Vidros', pneus: 'Pneus e plásticos', rodas: 'Rodas, motor e limpeza pesada', ceras: 'Ceras e proteção', acessorios: 'Acessórios' };
 const selectedSize = {};
@@ -231,7 +246,7 @@ function productCard(p) {
   const cur = currentVariant(p);
   return `<article class="product-card reveal visible" data-category="${p.category}" data-shape="${p.shape || ''}" id="prod-${p.id}">
     ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
-    <div class="product-image"><div class="product-bottle" data-label="${shortLabel(p.name)}"></div></div>
+    <div class="product-image${photoOf(p.id, cur.size) ? ' has-photo' : ''}">${photoOf(p.id, cur.size) ? `<img src="${photoOf(p.id, cur.size)}" alt="${p.name} ${cur.size}" loading="lazy" decoding="async">` : `<div class="product-bottle" data-label="${shortLabel(p.name)}"></div>`}</div>
     <span class="product-category">${categoryNames[p.category]}</span><h3>${p.name}</h3><p class="product-desc">${p.desc}</p>
     <div class="size-chips" role="group" aria-label="Tamanho">${p.variants.map(x => `<button type="button" class="${x.size === cur.size ? 'on' : ''}" onclick="pickSize('${p.id}','${x.size}')">${x.size}</button>`).join('')}</div>
     <div class="product-buy"><strong class="${cur.price == null ? 'consult' : ''}">${priceText(cur)}</strong><button class="add-cart" onclick="addToCart('${p.id}')" aria-label="Adicionar ${p.name} ${cur.size} à sacola">+</button></div></article>`;
@@ -268,7 +283,7 @@ function renderCart() {
   const count = cart.reduce((a, i) => a + i.qty, 0);
   $('#cartCount').textContent = count;
   const known = cart.map(i => { const p = products.find(x => x.id === i.id); const vv = p && p.variants.find(x => x.size === i.size); return { i, p, vv }; });
-  $('#cartItems').innerHTML = known.map(({ i, p, vv }, idx) => `<div class="cart-item"><div class="cart-item-thumb">◆</div><div><h4>${p.name} – ${i.size}</h4><p>${priceText(vv)}</p><div class="quantity"><button onclick="changeQty(${idx},-1)" aria-label="Diminuir">−</button><span>${i.qty}</span><button onclick="changeQty(${idx},1)" aria-label="Aumentar">+</button></div></div><button onclick="changeQty(${idx},-${i.qty})" aria-label="Remover">×</button></div>`).join('');
+  $('#cartItems').innerHTML = known.map(({ i, p, vv }, idx) => `<div class="cart-item"><div class="cart-item-thumb">${photoOf(i.id, i.size) ? `<img src="${photoOf(i.id, i.size)}" alt="">` : '◆'}</div><div><h4>${p.name} – ${i.size}</h4><p>${priceText(vv)}</p><div class="quantity"><button onclick="changeQty(${idx},-1)" aria-label="Diminuir">−</button><span>${i.qty}</span><button onclick="changeQty(${idx},1)" aria-label="Aumentar">+</button></div></div><button onclick="changeQty(${idx},-${i.qty})" aria-label="Remover">×</button></div>`).join('');
   const allPriced = known.length && known.every(k => k.vv && k.vv.price != null);
   const total = known.reduce((a, k) => a + (k.vv && k.vv.price != null ? k.vv.price * k.i.qty : 0), 0);
   $('#cartTotalValue').textContent = allPriced ? money(total) : 'Sob consulta';

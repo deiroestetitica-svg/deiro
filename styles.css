@@ -1483,3 +1483,10 @@ footer {
 .btn-green { background: #1fa855 !important; border-color: #1fa855 !important; color: #fff !important; text-decoration: none; text-align: center; }
 .done-link { color: var(--blue); font-weight: 800; font-size: 14px; }
 .done-new { background: none; border: 0; color: #5d6575; text-decoration: underline; cursor: pointer; font-size: 13px; }
+
+/* fotos dos produtos */
+.product-image.has-photo { background: linear-gradient(145deg, #f6f7fa, #e9ecf2); }
+.product-image.has-photo { position: relative; }
+.product-image img { position: absolute; left: 10%; top: 6%; width: 80%; height: 88%; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(20, 26, 40, .22)); transition: transform .3s; }
+.product-card:hover .product-image img { transform: translateY(-4px) scale(1.03); }
+.cart-item-thumb img { width: 80%; height: 46px; object-fit: contain; }
