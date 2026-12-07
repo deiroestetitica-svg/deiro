@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DEIRO App</title>
+  <meta name="description" content="Agende sua lavagem na DEIRO Estética Automotiva, em Itabira/MG.">
+  <meta name="theme-color" content="#080b14">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DEIRO">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+  <header class="top">
+    <a class="brand" href="#inicio"><b>DEIRO</b><span>ESTÉTICA AUTOMOTIVA</span></a>
+    <div class="top-actions">
+      <button class="chip-btn" id="installBtn" hidden>Instalar</button>
+      <a class="chip-btn ghost" id="modeLink" href="#painel">Área DEIRO</a>
+    </div>
+  </header>
+  <div class="demo-banner" id="demoBanner" hidden>Modo de teste: os dados ficam só neste aparelho até a planilha ser
+    conectada.</div>
+  <main id="view" aria-live="polite"></main>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></section>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
