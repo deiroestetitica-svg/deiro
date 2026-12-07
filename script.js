@@ -56,67 +56,74 @@ function appliedCombos(chosen) {
 // ===== Loja: linha Vonixx =====
 // Para colocar preço, troque null pelo valor. Exemplo: { size: '500 ml', price: 39.9 }
 // Enquanto o preço estiver null, o site mostra "Consulte o valor".
-const v = (...sizes) => sizes.map(size => ({ size, price: null }));
+// Margem sobre o preço da Zapluscar (1x no cartão, consultado em 07/12/2026). 1.03 = 3% a mais.
+const MARKUP = 1.03;
+// Cada tamanho: '500 ml' (sem preço = "Consulte o valor") ou ['500 ml', 27.99] (preço base da Zapluscar)
+const v = (...items) => items.map(it => Array.isArray(it)
+  ? { size: it[0], price: it[1] == null ? null : Math.round(it[1] * MARKUP * 100) / 100 }
+  : { size: it, price: null });
 const products = [
   // Lavagem
-  { id: 'vfloc', name: 'V-Floc', desc: 'Shampoo automotivo neutro super concentrado', category: 'lavagem', variants: v('500 ml', '1,5 L', '5 L'), tag: 'Mais vendido' },
-  { id: 'vmol', name: 'V-Mol', desc: 'Shampoo desincrustante para barro e sujeira pesada', category: 'lavagem', variants: v('500 ml', '1,5 L', '5 L'), tag: 'Mais vendido' },
-  { id: 'motov', name: 'Moto-V', desc: 'Lava motos concentrado', category: 'lavagem', variants: v('500 ml', '1,5 L') },
-  { id: 'vecopro', name: 'V-Eco Pro', desc: 'Lavagem a seco, sem enxágue', category: 'lavagem', variants: v('1,5 L') },
-  { id: 'hydroxwash', name: 'Hydrox Wash', desc: 'Lava autos da linha Hydrox', category: 'lavagem', variants: v('500 ml') },
+  { id: 'vfloc', name: 'V-Floc', desc: 'Shampoo automotivo neutro super concentrado', category: 'lavagem', variants: v(['500 ml', 27.99], ['1,5 L', 55.99], ['5 L', 139.99]), tag: 'Mais vendido' },
+  { id: 'vmol', name: 'V-Mol', desc: 'Shampoo desincrustante para barro e sujeira pesada', category: 'lavagem', variants: v('500 ml', ['1,5 L', 42.99], ['5 L', 86.67]), tag: 'Mais vendido' },
+  { id: 'motov', name: 'Moto-V', desc: 'Lava motos concentrado', category: 'lavagem', variants: v(['500 ml', 26.44], ['1,5 L', 56.18]) },
+  { id: 'vecopro', name: 'V-Eco Pro', desc: 'Lavagem a seco, sem enxágue', category: 'lavagem', variants: v(['1,5 L', 59.24]) },
+  { id: 'hydroxwash', name: 'Hydrox Wash', desc: 'Lava autos da linha Hydrox', category: 'lavagem', variants: v(['500 ml', 86.9]) },
   // Interno
-  { id: 'sintrafast', name: 'Sintra Fast', desc: 'Limpador interno pronto para uso: painel, portas e bancos', category: 'interno', variants: v('500 ml'), tag: 'Mais vendido' },
-  { id: 'sintrapro', name: 'Sintra Pro', desc: 'Limpador interno bactericida concentrado', category: 'interno', variants: v('1,5 L', '5 L') },
-  { id: 'intense', name: 'Intense', desc: 'Renovador de plásticos internos com proteção UV', category: 'interno', variants: v('500 ml', '1,5 L'), tag: 'Mais vendido' },
-  { id: 'verse', name: 'Verse', desc: 'Protetor de plásticos', category: 'interno', variants: v('500 ml', '1,5 L') },
-  { id: 'vertex', name: 'Vertex', desc: 'Limpador de estofados', category: 'interno', variants: v('500 ml', '1,5 L', '5 L') },
-  { id: 'extractus', name: 'Extractus', desc: 'Limpador de estofados ultra concentrado', category: 'interno', variants: v('1,5 L', '5 L') },
-  { id: 'sanitizante', name: 'Sanitizante Finalizador', desc: 'Finalizador para bancos, carpetes e tapetes', category: 'interno', variants: v('1,5 L') },
-  { id: 'higicouro', name: 'Higicouro', desc: 'Limpador de couro', category: 'interno', variants: v('500 ml') },
-  { id: 'hidracouro', name: 'Hidracouro', desc: 'Hidratante de couro', category: 'interno', variants: v('500 ml') },
+  { id: 'sintrafast', name: 'Sintra Fast', desc: 'Limpador interno pronto para uso: painel, portas e bancos', category: 'interno', variants: v(['500 ml', 28.99]), tag: 'Mais vendido' },
+  { id: 'sintrapro', name: 'Sintra Pro', desc: 'Limpador interno bactericida concentrado', category: 'interno', variants: v(['1,5 L', 38.99], ['5 L', 85.99]) },
+  { id: 'intense', name: 'Intense', desc: 'Renovador de plásticos internos com proteção UV', category: 'interno', variants: v(['240 ml', 23.9], ['500 ml', 31.16], '1,5 L'), tag: 'Mais vendido' },
+  { id: 'verse', name: 'Verse', desc: 'Protetor de plásticos', category: 'interno', variants: v(['500 ml', 55.29], ['1,5 L', 237.48]) },
+  { id: 'vertex', name: 'Vertex', desc: 'Limpador de estofados', category: 'interno', variants: v(['500 ml', 17.68], ['1,5 L', 31.71], ['5 L', 58.82]) },
+  { id: 'extractus', name: 'Extractus', desc: 'Limpador de estofados ultra concentrado', category: 'interno', variants: v(['1,5 L', 29.64], '5 L') },
+  { id: 'sanitizante', name: 'Sanitizante Finalizador', desc: 'Finalizador para bancos, carpetes e tapetes', category: 'interno', variants: v(['1,5 L', 40.99], ['5 L', 69.97]) },
+  { id: 'higicouro', name: 'Higicouro', desc: 'Limpador de couro', category: 'interno', variants: v(['500 ml', 26.99]) },
+  { id: 'hidracouro', name: 'Hidracouro', desc: 'Hidratante de couro', category: 'interno', variants: v(['500 ml', 32.01]) },
   // Vidros
   { id: 'glazy', name: 'Glazy', desc: 'Limpa vidros 4 em 1', category: 'vidros', variants: v('500 ml', '1,5 L', '5 L') },
-  { id: 'glazyfog', name: 'Glazy Anti-Fog', desc: 'Antiembaçante para vidros', category: 'vidros', variants: v('500 ml') },
-  { id: 'prizm', name: 'Prizm', desc: 'Restaurador de vidros: remove chuva ácida e manchas', category: 'vidros', variants: v('500 ml', '1,5 L') },
-  { id: 'focus', name: 'Focus', desc: "Removedor de marcas d'água em vidros e espelhos", category: 'vidros', variants: v('240 ml') },
+  { id: 'limpavidros', name: 'Limpa Vidros', desc: 'Limpa vidros pronto para uso', category: 'vidros', variants: v(['500 ml', 15.99], ['1,5 L', 20]), tag: 'Mais vendido' },
+  { id: 'limpavidrospro', name: 'Limpa Vidros PRO', desc: 'Limpa vidros ultra concentrado', category: 'vidros', variants: v(['1,5 L', 39.9]) },
+  { id: 'glazyfog', name: 'Glazy Anti-Fog', desc: 'Antiembaçante para vidros', category: 'vidros', variants: v(['500 ml', 43.9]) },
+  { id: 'prizm', name: 'Prizm', desc: 'Restaurador de vidros: remove chuva ácida e manchas', category: 'vidros', variants: v(['500 ml', 35.99], ['1,5 L', 61.79]) },
+  { id: 'focus', name: 'Focus', desc: "Removedor de marcas d'água em vidros e espelhos", category: 'vidros', variants: v(['240 ml', 44.8]) },
   // Pneus e plásticos externos
-  { id: 'delet', name: 'Delet', desc: 'Limpador de pneus e borrachas', category: 'pneus', variants: v('500 ml', '1,5 L', '5 L'), tag: 'Mais vendido' },
-  { id: 'revox', name: 'Revox', desc: 'Selante sintético para pneus, com brilho e repelência à água', category: 'pneus', variants: v('500 ml', '1,5 L') },
-  { id: 'shiny', name: 'Shiny', desc: 'Revitalizador de pneus com alto brilho', category: 'pneus', variants: v('500 ml', '1,5 L') },
-  { id: 'rexer', name: 'Rexer', desc: 'Restaurador de pneus', category: 'pneus', variants: v('240 ml', '500 ml') },
-  { id: 'tryon', name: 'Tryon', desc: 'Condicionador 3 em 1 de plásticos e borrachas, com SiO2', category: 'pneus', variants: v('500 ml', '1,5 L') },
-  { id: 'restaurax', name: 'Restaurax', desc: 'Restaurador de plásticos', category: 'pneus', variants: v('500 ml', '1,5 L') },
+  { id: 'delet', name: 'Delet', desc: 'Limpador de pneus e borrachas', category: 'pneus', variants: v('500 ml', ['1,5 L', 40.1], ['5 L', 85.88]), tag: 'Mais vendido' },
+  { id: 'revox', name: 'Revox', desc: 'Selante sintético para pneus, com brilho e repelência à água', category: 'pneus', variants: v(['500 ml', 68.89], ['1,5 L', 90.59]) },
+  { id: 'shiny', name: 'Shiny', desc: 'Revitalizador de pneus com alto brilho', category: 'pneus', variants: v(['240 ml', 38.9], ['500 ml', 69.99], ['1,5 L', 165.99]) },
+  { id: 'rexer', name: 'Rexer', desc: 'Restaurador de pneus', category: 'pneus', variants: v(['240 ml', 37.9], '500 ml') },
+  { id: 'tryon', name: 'Tryon', desc: 'Condicionador 3 em 1 de plásticos e borrachas, com SiO2', category: 'pneus', variants: v(['500 ml', 47.5], ['1,5 L', 120.6]) },
+  { id: 'restaurax', name: 'Restaurax', desc: 'Restaurador de plásticos', category: 'pneus', variants: v(['500 ml', 61.99], '1,5 L') },
   // Rodas, motor e limpeza pesada
-  { id: 'vexus', name: 'Vexus', desc: 'Limpador de rodas e motores', category: 'rodas', variants: v('500 ml', '1,5 L', '5 L') },
+  { id: 'vexus', name: 'Vexus', desc: 'Limpador de rodas e motores', category: 'rodas', variants: v(['500 ml', 24.46], '1,5 L', '5 L') },
   { id: 'impact', name: 'Impact', desc: 'Limpeza pesada de motor e caixa de roda', category: 'rodas', variants: v('1,5 L', '5 L') },
-  { id: 'acidus', name: 'Acidus Pro', desc: 'Limpador ácido de alta performance', category: 'rodas', variants: v('1,5 L', '5 L') },
-  { id: 'alumax', name: 'Alumax', desc: 'Limpa alumínio desincrustante (linha Vintex, da Vonixx)', category: 'rodas', variants: v('1,5 L', '5 L') },
-  { id: 'citron', name: 'Citron', desc: 'Desengraxante', category: 'rodas', variants: v('1,5 L') },
-  { id: 'verom', name: 'Verom', desc: 'Para motor e chassi', category: 'rodas', variants: v('1,5 L') },
-  { id: 'verniz', name: 'Verniz de Motor', desc: 'Filme de proteção para motores', category: 'rodas', variants: v('1,5 L', '400 ml (spray)') },
-  { id: 'izer', name: 'Izer', desc: 'Descontaminante ferroso', category: 'rodas', variants: v('500 ml', '1,5 L') },
-  { id: 'strike', name: 'Strike', desc: 'Removedor de piche e cola', category: 'rodas', variants: v('500 ml', '1,5 L') },
+  { id: 'acidus', name: 'Acidus Pro', desc: 'Limpador ácido de alta performance', category: 'rodas', variants: v(['1,5 L', 45.6], ['5 L', 102.8]) },
+  { id: 'alumax', name: 'Alumax', desc: 'Limpa alumínio desincrustante (linha Vintex, da Vonixx)', category: 'rodas', variants: v(['1,5 L', 27.99], ['5 L', 58.99]) },
+  { id: 'citron', name: 'Citron', desc: 'Desengraxante', category: 'rodas', variants: v(['1,5 L', 69.48]) },
+  { id: 'verom', name: 'Verom', desc: 'Para motor e chassi', category: 'rodas', variants: v(['1,5 L', 63.99]) },
+  { id: 'verniz', name: 'Verniz de Motor', desc: 'Filme de proteção para motores', category: 'rodas', variants: v(['1,5 L', 79.19], ['400 ml (spray)', 37.32]) },
+  { id: 'izer', name: 'Izer', desc: 'Descontaminante ferroso', category: 'rodas', variants: v(['500 ml', 54.67], ['1,5 L', 133.9]) },
+  { id: 'strike', name: 'Strike', desc: 'Removedor de piche e cola', category: 'rodas', variants: v('500 ml', ['1,5 L', 121.87]) },
   // Ceras e proteção
-  { id: 'blendspray', name: 'Blend Spray Wax', desc: 'Cera híbrida de carnaúba com SiO2', category: 'ceras', variants: v('500 ml'), tag: 'Mais vendido' },
+  { id: 'blendspray', name: 'Blend Spray Wax', desc: 'Cera híbrida de carnaúba com SiO2', category: 'ceras', variants: v(['500 ml', 51.99]), tag: 'Mais vendido' },
   { id: 'blendblack', name: 'Blend Spray Black Edition', desc: 'Cera spray de carnaúba com SiO2', category: 'ceras', variants: v('500 ml') },
-  { id: 'blendpaste', name: 'Blend Paste Wax', desc: 'Cera de carnaúba em pasta', category: 'ceras', variants: v('100 ml'), shape: 'jar' },
-  { id: 'hybridwax', name: 'Carnaúba Hybrid Wax', desc: 'Cera de carnaúba híbrida em pasta', category: 'ceras', variants: v('120 g'), shape: 'jar' },
-  { id: 'tokfinal', name: 'Tok Final', desc: 'Cera líquida de carnaúba para manutenção do brilho', category: 'ceras', variants: v('500 ml') },
-  { id: 'carnaubaplus', name: 'Carnaúba Plus', desc: 'Cera líquida limpadora com carnaúba', category: 'ceras', variants: v('500 ml', '1,5 L') },
-  { id: 'native', name: 'Native Spray Wax', desc: 'Cera spray com carnaúba', category: 'ceras', variants: v('500 ml') },
-  { id: 'allinone', name: 'Blend All in One', desc: 'Cera tudo em um', category: 'ceras', variants: v('240 ml', '500 ml') },
-  { id: 'spell', name: 'Spell', desc: 'Selante de brilho e proteção instantâneos', category: 'ceras', variants: v('500 ml') },
-  { id: 'v80', name: 'V80', desc: 'Selante sintético', category: 'ceras', variants: v('240 ml', '500 ml') },
-  { id: 'sio2pro', name: 'SiO2-PRO', desc: 'Selante cerâmico em spray para manutenção de vitrificados', category: 'ceras', variants: v('500 ml') },
-  { id: 'hydroxfast', name: 'Hydrox Fast', desc: 'Coating cerâmico hidrorreativo', category: 'ceras', variants: v('500 ml') },
-  { id: 'gladius', name: 'Gladius', desc: 'Reconstrutor cerâmico', category: 'ceras', variants: v('500 ml') },
+  { id: 'blendpaste', name: 'Blend Paste Wax', desc: 'Cera de carnaúba em pasta', category: 'ceras', variants: v(['100 ml', 72.13]), shape: 'jar' },
+  { id: 'hybridwax', name: 'Carnaúba Hybrid Wax', desc: 'Cera de carnaúba híbrida em pasta', category: 'ceras', variants: v('120 ml', ['240 ml', 68.99]), shape: 'jar' },
+  { id: 'tokfinal', name: 'Tok Final', desc: 'Cera líquida de carnaúba para manutenção do brilho', category: 'ceras', variants: v(['500 ml', 28.99]) },
+  { id: 'carnaubaplus', name: 'Carnaúba Plus', desc: 'Cera líquida limpadora com carnaúba', category: 'ceras', variants: v(['500 ml', 29.54], ['1,5 L', 66.37]) },
+  { id: 'native', name: 'Native Spray Wax', desc: 'Cera spray com carnaúba', category: 'ceras', variants: v(['500 ml', 49.99]) },
+  { id: 'allinone', name: 'Blend All in One', desc: 'Cera tudo em um', category: 'ceras', variants: v(['240 ml', 60.9], ['500 ml', 88.19]) },
+  { id: 'spell', name: 'Spell', desc: 'Selante de brilho e proteção instantâneos', category: 'ceras', variants: v(['500 ml', 54.67]) },
+  { id: 'v80', name: 'V80', desc: 'Selante sintético', category: 'ceras', variants: v('240 ml', ['500 ml', 48.06]) },
+  { id: 'sio2pro', name: 'SiO2-PRO', desc: 'Selante cerâmico em spray para manutenção de vitrificados', category: 'ceras', variants: v(['500 ml', 40.04]) },
+  { id: 'hydroxfast', name: 'Hydrox Fast', desc: 'Coating cerâmico hidrorreativo', category: 'ceras', variants: v(['500 ml', 35.9]) },
+  { id: 'gladius', name: 'Gladius', desc: 'Reconstrutor cerâmico', category: 'ceras', variants: v(['500 ml', 50.41]) },
   // Acessórios
   { id: 'aplicador', name: 'Aplicador de Espuma', desc: 'Para cera, renovador de plásticos e pneus', category: 'acessorios', variants: v('2 unidades') },
   { id: 'aplicadorergo', name: 'Aplicador de Espuma Ergonômico', desc: 'Encaixe na mão para aplicar produtos', category: 'acessorios', variants: v('1 unidade') },
   { id: 'toalha', name: 'Toalha de Microfibra', desc: 'Para acabamento e remoção de cera', category: 'acessorios', variants: v('40 x 40 cm') },
   { id: 'toalhamaxx', name: 'Toalha de Secagem Maxx', desc: 'Alta absorção para secar sem marcas', category: 'acessorios', variants: v('50 x 90 cm') },
   { id: 'luva', name: 'Luva de Microfibra Dupla Ação', desc: 'Para lavar a pintura com segurança', category: 'acessorios', variants: v('1 unidade') },
-  { id: 'pinceis', name: 'Pincéis de Detalhamento', desc: 'Jogo com 3 pincéis', category: 'acessorios', variants: v('Jogo com 3') }
+  { id: 'pinceis', name: 'Kit 5 Pincéis de Detalhamento', desc: 'Kit com 5 pincéis para detalhes internos ou externos', category: 'acessorios', variants: v(['Externo', 54.03], ['Interno', 54.03]) }
 ];
 
 const categoryNames = { lavagem: 'Lavagem', interno: 'Interno', vidros: 'Vidros', pneus: 'Pneus e plásticos', rodas: 'Rodas, motor e limpeza pesada', ceras: 'Ceras e proteção', acessorios: 'Acessórios' };
@@ -211,7 +218,11 @@ function chooseService(id) {
 }
 
 function priceText(variant) { return variant && variant.price != null ? money(variant.price) : 'Consulte o valor'; }
-function currentVariant(p) { const size = selectedSize[p.id] || p.variants[0].size; return p.variants.find(x => x.size === size) || p.variants[0]; }
+function currentVariant(p) {
+  const first = p.variants.find(x => x.price != null) || p.variants[0];
+  const size = selectedSize[p.id] || first.size;
+  return p.variants.find(x => x.size === size) || first;
+}
 function shortLabel(name) { return name.replace(/ (Spray|Paste|Wax|Black Edition|de Espuma.*|Finalizador|de Motor|Anti-Fog)$/i, '').toUpperCase().slice(0, 11); }
 
 function productCard(p) {
