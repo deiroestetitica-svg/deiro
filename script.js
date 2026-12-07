@@ -124,8 +124,8 @@ const products = [
   { id: 'aplicador', name: 'Aplicador de Espuma', desc: 'Para cera, renovador de plásticos e pneus', category: 'acessorios', variants: v('2 unidades') },
   { id: 'aplicadorergo', name: 'Aplicador de Espuma Ergonômico', desc: 'Encaixe na mão para aplicar produtos', category: 'acessorios', variants: v('1 unidade') },
   { id: 'toalha', name: 'Toalha de Microfibra Dois Lados', desc: 'Para acabamento e remoção de cera', category: 'acessorios', variants: v('40 x 40 cm') },
-  { id: 'toalhamaxx', name: 'Toalha de Secagem Maxx', desc: 'Alta absorção para secar sem marcas', category: 'acessorios', variants: v('50 x 90 cm') },
-  { id: 'luva', name: 'Luva de Microfibra Dupla Ação', desc: 'Para lavar a pintura com segurança', category: 'acessorios', variants: v('1 unidade') },
+  { id: 'toalhamaxx', name: 'Toalha de Secagem Maxx', desc: 'Alta absorção para secar sem marcas', category: 'acessorios', variants: v(['50 x 90 cm', 69.9]) },
+  { id: 'luva', name: 'Luva de Microfibra Dupla Ação', desc: 'Para lavar a pintura com segurança', category: 'acessorios', variants: v(['1 unidade', 35.99]) },
   { id: 'pinceis', name: 'Kit 5 Pincéis de Detalhamento', desc: 'Kit com 5 pincéis para detalhes internos ou externos', category: 'acessorios', variants: v(['Externo', 54.03], ['Interno', 54.03]) }
 ];
 
@@ -137,10 +137,10 @@ const PHOTO = {
   verniz: 'verniz', izer: 'izer', strike: 'strike', blendspray: 'blendspray', blendblack: 'blendblack', blendpaste: 'blendpaste',
   hybridwax: 'hybridwax', tokfinal: 'tokfinal', carnaubaplus: 'carnaubaplus', carnaubaexpress: 'carnaubaexpress', native: 'native',
   allinone: 'allinone', spell: 'spell', v80: 'v80', sio2pro: 'sio2pro', aplicador: 'aplicador', toalha: 'toalha', toalhamaxx: 'toalhamaxx',
-  luva: 'luva', pinceis: 'pinceis'
+  luva: 'luva', pinceis: 'pinceis', glazy: 'glazy', focus: 'focus', hydroxwash: 'hydroxwash', vertex: 'vertex', acidus: 'acidus', alumax: 'alumax'
 };
 // Foto diferente para um tamanho específico
-const PHOTO_SIZE = { vmol: { '500 ml': 'vmol-500', '5 L': 'vmol-5l' }, verse: { '1,5 L': 'verse-15' }, delet: { '5 L': 'delet-5l' }, pinceis: { 'Interno': 'pinceis-interno' } };
+const PHOTO_SIZE = { glazy: { '1,5 L': 'glazy-15' }, vmol: { '500 ml': 'vmol-500', '5 L': 'vmol-5l' }, verse: { '1,5 L': 'verse-15' }, delet: { '5 L': 'delet-5l' }, pinceis: { 'Interno': 'pinceis-interno' } };
 function photoOf(id, size) { const f = (PHOTO_SIZE[id] && PHOTO_SIZE[id][size]) || PHOTO[id]; return f ? `assets/produtos/${f}.webp` : ''; }
 
 const categoryNames = { lavagem: 'Lavagem', interno: 'Interno', vidros: 'Vidros', pneus: 'Pneus e plásticos', rodas: 'Rodas, motor e limpeza pesada', ceras: 'Ceras e proteção', acessorios: 'Acessórios' };
