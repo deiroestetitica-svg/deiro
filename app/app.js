@@ -43,6 +43,7 @@
     { id: 'pronto', name: 'Pronto' },
     { id: 'entregue', name: 'Entregue' }
   ];
+  const ORDER_STATUS = { novo: 'Novo', aguardando: 'Aguardando Pix', pago: 'Pago', entregue: 'Entregue', cancelado: 'Cancelado' };
   const STATUS_NAME = { pendente: 'Pendente', confirmado: 'Confirmado', lavando: 'Lavando', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' };
 
   // ================== UTILITÁRIOS ==================
@@ -119,6 +120,14 @@
     async setPin(pin, newPin) {
       if (DEMO) { ls.set('deiro_pin', newPin); return { ok: true }; }
       return apiPost({ action: 'setPin', pin, newPin });
+    },
+    async listOrders(pin) {
+      if (DEMO) return ls.get('deiro_orders', []);
+      const r = await apiPost({ action: 'listOrders', pin }); return r.orders || [];
+    },
+    async updateOrder(pin, id, fields) {
+      if (DEMO) { const all = ls.get('deiro_orders', []); const o = all.find(x => x.id === id); if (o) Object.assign(o, fields); ls.set('deiro_orders', all); return { ok: true }; }
+      return apiPost({ action: 'updateOrder', pin, id, fields });
     }
   };
 
@@ -346,8 +355,9 @@
 
   // ================== PAINEL ==================
   function tabs(active) {
-    const t = [['painel', '▦', 'Agenda'], ['novo', '＋', 'Lançar'], ['precos', '₢', 'Preços'], ['financeiro', '$', 'Financeiro']];
-    return `<nav class="tabs">${t.map(([h, i, n]) => `<a href="#${h}" class="${active === h ? 'on' : ''}"><span>${i}</span>${n}</a>`).join('')}</nav>`;
+    const novos = (S.orders || []).filter(o => o.status === 'novo').length;
+    const t = [['painel', '▦', 'Agenda'], ['novo', '＋', 'Lançar'], ['pedidos', '◈', 'Pedidos'], ['precos', '₢', 'Preços'], ['financeiro', '$', 'Financeiro']];
+    return `<nav class="tabs">${t.map(([h, i, n]) => `<a href="#${h}" class="${active === h ? 'on' : ''}"><span>${i}${h === 'pedidos' && novos ? `<em class="badge">${novos}</em>` : ''}</span>${n}</a>`).join('')}</nav>`;
   }
 
   function viewPin() {
@@ -358,7 +368,10 @@
 
   async function loadData(force) {
     if (S.loaded && !force) return;
-    try { S.data = await api.list(S.pin); S.data.bookings = S.data.bookings || []; S.data.expenses = S.data.expenses || []; S.loaded = true; }
+    try {
+      S.data = await api.list(S.pin); S.data.bookings = S.data.bookings || []; S.data.expenses = S.data.expenses || []; S.loaded = true;
+      try { S.orders = await api.listOrders(S.pin); } catch (e2) { S.orders = []; }
+    }
     catch (e) { if (/pin/i.test(e.message)) { logout(); toast('PIN inválido.'); } else toast('Erro ao carregar os dados: ' + e.message); }
   }
   function logout() { S.pin = null; ls.del('deiro_admin_pin'); S.loaded = false; location.hash = '#painel'; render(); }
@@ -435,6 +448,84 @@
       save({ date: $('#bDate').value, period: $('#bPeriod').value, finalPrice: fin === '' ? null : Number(fin), paid: !!pay, payMethod: pay });
     };
     $('#bCancel').onclick = () => save({ status: b.status === 'cancelado' ? 'pendente' : 'cancelado' });
+  }
+
+  // ================== PEDIDOS DA LOJA ==================
+  const orderLink = o => new URL(`../pedido/?id=${encodeURIComponent(o.id)}&k=${encodeURIComponent(o.token || '')}`, location.href).href;
+  const orderSub = o => (o.items || []).every(i => i.price !== null && i.price !== undefined) ? (o.items || []).reduce((a, i) => a + Number(i.price) * Number(i.qty), 0) : null;
+  const itemLines = o => (o.items || []).map(i => `• ${i.qty}x ${i.name} ${i.size}${i.price != null ? ' — ' + money(i.price * i.qty) : ''}`).join('\n');
+  const fmtDT = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''; };
+
+  function msgOrderPix(o, ship, total) {
+    const code = window.DeiroPix ? DeiroPix.brcode({ key: S.cfg.pix, name: 'DEIRO Estetica', city: 'Itabira', amount: total, txid: o.id }) : '';
+    return `${firstName(o.name)}, beleza?\n\nSeu pedido ${o.id} está confirmado:\n\n${itemLines(o)}\n\n` +
+      (o.delivery === 'entrega' ? `Frete: ${money(ship || 0)}\n` : 'Retirada na DEIRO\n') +
+      `Total: ${money(total)}\n\nPix copia e cola:\n${code}\n\nQR Code e pedido em PDF: ${orderLink(o)}\n\nObrigado pela preferência!\n${S.cfg.business}`;
+  }
+
+  function viewOrders() {
+    const all = S.orders || [];
+    const f = [['abertos', 'Em aberto'], ['novo', 'Novos'], ['aguardando', 'Aguardando Pix'], ['pago', 'Pagos'], ['entregue', 'Entregues'], ['todos', 'Todos']];
+    const flt = S.ofilter || 'abertos';
+    const list = all.filter(o => flt === 'todos' ? true : flt === 'abertos' ? ['novo', 'aguardando', 'pago'].includes(o.status) : o.status === flt);
+    const toCheck = all.filter(o => o.status === 'novo').length;
+    let html = `<div class="spread"><h1>Pedidos</h1><button class="btn sm light" id="refreshOrders">Atualizar</button></div>
+      <p class="muted small" style="margin:6px 0 0">Pedidos da loja do site. Novos para conferir: <b>${toCheck}</b></p>
+      <div class="filters">${f.map(([k, n]) => `<button data-ofilter="${k}" class="${flt === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (!list.length) return html + `<div class="empty"><b>Nenhum pedido aqui</b>Quando um cliente fechar a sacola no site, o pedido aparece nesta aba.</div>` + tabs('pedidos');
+    list.forEach(o => {
+      const n = (o.items || []).reduce((a, i) => a + Number(i.qty || 0), 0);
+      html += `<button class="card bk" data-order="${esc(o.id)}"><div class="when">${esc(fmtDT(o.createdAt).split(' ')[0] || '—')}<small>${esc(o.id)}</small></div>
+        <div><div class="spread"><h3>${esc(o.name)}</h3><span class="st ost-${esc(o.status)}">${esc(ORDER_STATUS[o.status] || o.status)}</span></div>
+        <p>${n} produto(s) · ${o.delivery === 'entrega' ? '🚗 entrega' : 'retirada'}</p>
+        <p><b style="color:var(--ink)">${o.total != null ? money(o.total) : (o.subtotal != null ? money(o.subtotal) : 'a confirmar')}</b>${o.status === 'novo' && o.delivery === 'entrega' ? ' + frete' : ''}</p></div></button>`;
+    });
+    return html + tabs('pedidos');
+  }
+
+  function openOrder(id) {
+    const o = (S.orders || []).find(x => x.id === id); if (!o) return;
+    const sub = orderSub(o);
+    const ship0 = o.shipping != null ? o.shipping : '';
+    const total0 = o.total != null && o.status !== 'novo' ? o.total : (sub != null ? sub + (Number(ship0) || 0) : '');
+    openSheet(`<div class="spread"><h2>${esc(o.name)}</h2><span class="st ost-${esc(o.status)}">${esc(ORDER_STATUS[o.status] || o.status)}</span></div>
+      <p class="muted small" style="margin:4px 0 12px">${esc(o.id)} · ${esc(fmtDT(o.createdAt))} · <a href="${esc(waTo(o.phone, ''))}" target="_blank" rel="noopener">${esc(phoneFmt(o.phone))}</a></p>
+      <div class="card summary"><dl>
+        ${(o.items || []).map(i => `<dt>${esc(i.qty)}x</dt><dd>${esc(i.name)} ${esc(i.size)}<span class="muted small"> — ${i.price != null ? money(i.price * i.qty) : 'sem preço'}</span></dd>`).join('')}
+        <dt>Produtos</dt><dd><b>${sub != null ? money(sub) : 'tem item sem preço'}</b></dd>
+        <dt>Receber</dt><dd>${o.delivery === 'entrega' ? 'Entrega: ' + esc(o.address) : 'Retira na DEIRO'}</dd>
+        ${o.notes ? `<dt>Obs.</dt><dd>${esc(o.notes)}</dd>` : ''}</dl></div>
+      <h3 style="margin:16px 0 8px">Conferir e cobrar</h3>
+      <div class="grid2">
+        <label class="f">Frete (R$)<input type="number" id="oShip" inputmode="decimal" step="0.01" value="${esc(ship0)}" ${o.delivery === 'entrega' ? '' : 'disabled placeholder="Retirada"'}></label>
+        <label class="f">Total a cobrar (R$)<input type="number" id="oTotal" inputmode="decimal" step="0.01" value="${total0 === '' ? '' : esc(Number(total0).toFixed(2))}"></label>
+      </div>
+      <label class="f" style="margin-top:10px">Observação no pedido<input id="oNotes" value="${esc(o.notes || '')}" placeholder="Ex.: Tok Final chega na quarta"></label>
+      <a class="btn green wide" style="margin-top:12px" id="oConfirm" target="_blank" rel="noopener" href="#">Confirmar e enviar Pix no WhatsApp</a>
+      <p class="muted small" style="margin:6px 2px 0">Antes de confirmar, veja se tem tudo em estoque. Se faltar algo, ajuste o total e escreva na observação.</p>
+      <div class="grid2" style="margin-top:14px">
+        <button class="btn light" id="oPaid">${o.paid ? 'Pago ✓' : 'Marcar como pago'}</button>
+        <button class="btn light" id="oDone">Entregue</button>
+      </div>
+      <a class="btn light wide" style="margin-top:10px" href="${esc(orderLink(o))}" target="_blank" rel="noopener">Abrir pedido (PDF)</a>
+      <button class="btn wide red" style="margin-top:14px" id="oCancel">${o.status === 'cancelado' ? 'Reabrir pedido' : 'Cancelar pedido'}</button>`);
+    const shipEl = $('#oShip'), totEl = $('#oTotal'), confirmEl = $('#oConfirm');
+    const vals = () => ({ ship: shipEl.value === '' ? null : Number(shipEl.value), total: totEl.value === '' ? null : Number(totEl.value), notes: $('#oNotes').value.trim() });
+    const refreshLink = () => { const v = vals(); confirmEl.href = v.total > 0 ? waTo(o.phone, msgOrderPix(o, v.ship, v.total)) : '#'; confirmEl.classList.toggle('disabled', !(v.total > 0)); };
+    shipEl.oninput = () => { if (sub != null) totEl.value = (sub + (Number(shipEl.value) || 0)).toFixed(2); refreshLink(); };
+    totEl.oninput = refreshLink; $('#oNotes').oninput = refreshLink; refreshLink();
+    const save = async (fields, msg) => {
+      try { await api.updateOrder(S.pin, o.id, fields); Object.assign(o, fields); toast(msg || 'Salvo'); closeSheet(); render(); }
+      catch (e) { toast('Erro ao salvar: ' + e.message); }
+    };
+    confirmEl.onclick = e => {
+      const v = vals();
+      if (!(v.total > 0)) { e.preventDefault(); toast('Informe o total a cobrar.'); totEl.focus(); return; }
+      save({ status: 'aguardando', shipping: o.delivery === 'entrega' ? v.ship : null, total: v.total, notes: v.notes }, 'Pedido confirmado');
+    };
+    $('#oPaid').onclick = () => save({ status: 'pago', paid: true }, 'Pagamento registrado');
+    $('#oDone').onclick = () => save({ status: 'entregue' }, 'Pedido entregue');
+    $('#oCancel').onclick = () => save({ status: o.status === 'cancelado' ? 'novo' : 'cancelado' });
   }
 
   function viewNew() {
@@ -557,7 +648,7 @@
   }
 
   // ================== ROTEAMENTO ==================
-  const ADMIN = ['painel', 'novo', 'precos', 'financeiro'];
+  const ADMIN = ['painel', 'novo', 'pedidos', 'precos', 'financeiro'];
   async function render() {
     const h = (location.hash || '#inicio').slice(1);
     const view = $('#view');
@@ -588,6 +679,12 @@
     else if (h === 'novo') {
       view.innerHTML = viewNew(); bindForm($('#adminForm'), S.adminForm, true);
       $('#pasteBtn').onclick = () => { const txt = $('#pasteBox').value; if (!txt.trim()) { toast('Cole a mensagem primeiro.'); return; } S.adminForm = parseMessage(txt); render(); toast('Confira os dados e salve'); };
+    }
+    else if (h === 'pedidos') {
+      view.innerHTML = viewOrders();
+      $('#refreshOrders').onclick = async () => { try { S.orders = await api.listOrders(S.pin); render(); toast('Pedidos atualizados'); } catch (e) { toast('Erro: ' + e.message); } };
+      view.querySelectorAll('[data-ofilter]').forEach(b => b.onclick = () => { S.ofilter = b.dataset.ofilter; render(); });
+      view.querySelectorAll('[data-order]').forEach(b => b.onclick = () => openOrder(b.dataset.order));
     }
     else if (h === 'precos') { S.pricesDraft = null; view.innerHTML = viewPrices(); bindPrices(); }
     else if (h === 'financeiro') { view.innerHTML = viewFinance(); bindFinance(); }

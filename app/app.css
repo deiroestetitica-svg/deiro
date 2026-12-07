@@ -867,3 +867,15 @@ body.admin .total-bar {
 .contact-card { margin-top: 14px; text-align: left; }
 .contact-card h3 { margin: 0 0 4px; }
 .contact-num { font-size: 22px; font-weight: 800; margin: 8px 0 10px; letter-spacing: .3px; }
+
+/* pedidos da loja */
+.tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tabs a { font-size: 11px; }
+.tabs a span { position: relative; }
+.badge { position: absolute; top: -6px; right: -12px; background: #e5484d; color: #fff; font-style: normal; font-size: 10px; font-weight: 800; border-radius: 99px; padding: 2px 5px; line-height: 1; }
+.ost-novo { background: #fff4d6; color: #8a5a00; }
+.ost-aguardando { background: #e8ebff; color: var(--blue); }
+.ost-pago, .ost-entregue { background: #e2f6ea; color: #157a3e; }
+.ost-cancelado { background: #fde7e7; color: #b42318; }
+.btn.disabled { opacity: .5; }
+.when small { white-space: nowrap; }

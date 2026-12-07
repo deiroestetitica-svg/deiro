@@ -2,6 +2,8 @@
 // Para mudar preços, serviços ou produtos, edite só esta parte do arquivo.
 
 const WHATSAPP_NUMBER = '5531988533842'; // país + DDD + número
+// Planilha da DEIRO (mesmo endereço do app). Vazio = pedido vai só por mensagem no WhatsApp.
+const API_URL = 'https://script.google.com/macros/s/AKfycbyTdmeOvPdU1zkfkjMcoB2o5xclI7TLPA6AcX2aeIU9b_T2e4W8Ci_5WhgaDlx-MPyClw/exec';
 
 // Tamanhos de veículo usados na tabela de preços
 const sizes = [
@@ -312,11 +314,61 @@ $('#bookingForm').addEventListener('submit', e => {
   window.open(waLink(msg), '_blank');
 });
 
-$('#checkoutBtn').addEventListener('click', () => {
+$('#checkoutForm').addEventListener('input', () => { $('#checkoutError').hidden = true; });
+document.querySelectorAll('input[name=delivery]').forEach(r => r.addEventListener('change', () => {
+  const ent = document.querySelector('input[name=delivery]:checked').value === 'entrega';
+  $('#customerAddressWrap').hidden = !ent;
+}));
+
+function cartLines() {
+  return cart.map(i => {
+    const p = products.find(x => x.id === i.id); const vv = p && p.variants.find(x => x.size === i.size);
+    return { id: i.id, name: p ? p.name : i.id, size: i.size, qty: i.qty, price: vv && vv.price != null ? vv.price : null };
+  });
+}
+
+$('#checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = msg => { $('#checkoutError').textContent = msg; $('#checkoutError').hidden = !msg; };
   const name = $('#customerName').value.trim();
-  if (!name) { $('#customerName').focus(); return; }
-  const lines = cart.map(i => { const p = products.find(x => x.id === i.id); return `• ${i.qty}x ${p.name} ${i.size}`; }).join('\n');
-  window.open(waLink(`Olá, DEIRO! Meu nome é *${name}* e gostaria de um orçamento destes produtos Vonixx:\n\n${lines}\n\nPode me passar os valores e a disponibilidade?`), '_blank');
+  const phone = $('#customerPhone').value.replace(/\D/g, '');
+  const delivery = document.querySelector('input[name=delivery]:checked').value;
+  const address = $('#customerAddress').value.trim();
+  if (!name) { err('Informe seu nome.'); $('#customerName').focus(); return; }
+  if (phone.length < 10) { err('Informe seu WhatsApp com DDD.'); $('#customerPhone').focus(); return; }
+  if (delivery === 'entrega' && !address) { err('Informe o endereço de entrega.'); $('#customerAddress').focus(); return; }
+  err('');
+  const items = cartLines();
+  const allPriced = items.every(i => i.price != null);
+  const subtotal = items.reduce((a, i) => a + (i.price || 0) * i.qty, 0);
+  const order = { name, phone, delivery, address, notes: $('#customerNotes').value.trim(), items };
+  const btn = $('#checkoutBtn'); btn.disabled = true; btn.firstChild.textContent = 'Enviando… ';
+  let saved = null;
+  if (API_URL) {
+    try {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'createOrder', order }) });
+      const j = await r.json(); if (j.ok) saved = j; else throw new Error(j.error || 'erro');
+    } catch (ex) { saved = null; }
+  }
+  btn.disabled = false; btn.firstChild.textContent = 'Enviar pedido ';
+  const link = saved ? new URL(`pedido/?id=${encodeURIComponent(saved.id)}&k=${encodeURIComponent(saved.token)}`, location.href).href : '';
+  const lines = items.map(i => `• ${i.qty}x ${i.name} ${i.size}${i.price != null ? ' — ' + money(i.price * i.qty) : ' — consultar'}`).join('\n');
+  const msg = `Olá, DEIRO! Fiz um pedido pelo site${saved ? ` (*${saved.id}*)` : ''}:\n\n${lines}\n\n` +
+    `*Total dos produtos:* ${allPriced ? money(subtotal) : 'a confirmar'}\n` +
+    `*Receber:* ${delivery === 'entrega' ? 'Entrega — ' + address : 'Retirar na DEIRO'}\n` +
+    `*Nome:* ${name}\n*WhatsApp:* ${phone}\n` +
+    (order.notes ? `*Observação:* ${order.notes}\n` : '') +
+    (link ? `\nPedido completo (PDF): ${link}\n` : '') +
+    `\nPode confirmar o estoque e o frete?`;
+  cart = []; saveCart(); $('#cartFooter').hidden = false; $('#cartEmpty').hidden = true;
+  $('#checkoutForm').hidden = true; $('.cart-total').hidden = true;
+  $('#checkoutDone').innerHTML = `<div class="done-mark">✓</div><h4>${saved ? `Pedido ${saved.id} salvo!` : 'Pedido pronto!'}</h4>
+    <p>Agora toque no botão para enviar o pedido no nosso WhatsApp. A gente confere o estoque e o frete e te responde com o valor final e o Pix.</p>
+    <a class="btn btn-wide btn-green" href="${waLink(msg)}" target="_blank" rel="noopener">Enviar no WhatsApp ↗</a>
+    ${link ? `<a class="done-link" href="${link}" target="_blank" rel="noopener">Ver meu pedido (PDF)</a>` : ''}
+    <button type="button" class="done-new" id="newOrderBtn">Fazer outro pedido</button>`;
+  $('#checkoutDone').hidden = false;
+  $('#newOrderBtn').onclick = () => { $('#checkoutDone').hidden = true; $('#checkoutForm').hidden = false; $('.cart-total').hidden = false; renderCart(); toggleCart(false); };
 });
 
 $('#cartTrigger').onclick = () => toggleCart(true); $('#cartClose').onclick = () => toggleCart(false); $('#overlay').onclick = () => toggleCart(false);

@@ -185,10 +185,21 @@
       <p>Adicione os produtos que você quer.</p>
     </div>
     <div class="cart-footer" id="cartFooter">
-      <div class="cart-total"><span>Total</span><strong id="cartTotalValue">Sob consulta</strong></div><label>Seu nome<input
-          id="customerName" placeholder="Nome para o pedido"></label><button class="btn btn-wide"
-        id="checkoutBtn">Pedir orçamento no WhatsApp <span>↗</span></button><small>Sem pagamento online. A gente
-        responde com os valores e combina a retirada.</small>
+      <div class="cart-total"><span>Total dos produtos</span><strong id="cartTotalValue">Sob consulta</strong></div>
+      <form class="checkout" id="checkoutForm" novalidate>
+        <label>Seu nome<input id="customerName" autocomplete="name" placeholder="Nome para o pedido" required></label>
+        <label>WhatsApp<input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(31) 9 9999-9999" required></label>
+        <div class="delivery-choice" role="radiogroup" aria-label="Como receber">
+          <label><input type="radio" name="delivery" value="retirada" checked> Retirar na DEIRO</label>
+          <label><input type="radio" name="delivery" value="entrega"> Entregar em casa</label>
+        </div>
+        <label id="customerAddressWrap" hidden>Endereço de entrega<input id="customerAddress" autocomplete="street-address" placeholder="Rua, número e bairro"></label>
+        <label>Observação (opcional)<input id="customerNotes" placeholder="Ex.: prefiro retirar no sábado"></label>
+        <p class="checkout-error" id="checkoutError" hidden></p>
+        <button class="btn btn-wide" id="checkoutBtn" type="submit">Enviar pedido <span>↗</span></button>
+        <small>Você não paga agora. A gente confere o estoque e o frete e te manda o valor final com o Pix pelo WhatsApp.</small>
+      </form>
+      <div class="checkout-done" id="checkoutDone" hidden></div>
     </div>
   </aside>
   <div class="toast" id="toast">Produto adicionado à sacola</div>
