@@ -137,10 +137,19 @@ const PHOTO = {
   verniz: 'verniz', izer: 'izer', strike: 'strike', blendspray: 'blendspray', blendblack: 'blendblack', blendpaste: 'blendpaste',
   hybridwax: 'hybridwax', tokfinal: 'tokfinal', carnaubaplus: 'carnaubaplus', carnaubaexpress: 'carnaubaexpress', native: 'native',
   allinone: 'allinone', spell: 'spell', v80: 'v80', sio2pro: 'sio2pro', aplicador: 'aplicador', toalha: 'toalha', toalhamaxx: 'toalhamaxx',
-  luva: 'luva', pinceis: 'pinceis', glazy: 'glazy', focus: 'focus', hydroxwash: 'hydroxwash', vertex: 'vertex', acidus: 'acidus', alumax: 'alumax'
+  luva: 'luva', pinceis: 'pinceis', glazy: 'glazy', focus: 'focus', hydroxwash: 'hydroxwash', vertex: 'vertex', acidus: 'acidus', alumax: 'alumax',
+  glazyfog: 'glazyfog', rexer: 'rexer', tryon: 'tryon', hydroxfast: 'hydroxfast', gladius: 'gladius'
 };
 // Foto diferente para um tamanho específico
-const PHOTO_SIZE = { glazy: { '1,5 L': 'glazy-15' }, vmol: { '500 ml': 'vmol-500', '5 L': 'vmol-5l' }, verse: { '1,5 L': 'verse-15' }, delet: { '5 L': 'delet-5l' }, pinceis: { 'Interno': 'pinceis-interno' } };
+const PHOTO_SIZE = { vfloc: { '500 ml': 'vfloc-500' }, vertex: { '1,5 L': 'vertex-15' }, glazy: { '1,5 L': 'glazy-15' }, vmol: { '500 ml': 'vmol-500', '5 L': 'vmol-5l' }, verse: { '1,5 L': 'verse-15' }, delet: { '5 L': 'delet-5l' }, pinceis: { 'Interno': 'pinceis-interno' } };
+// Tamanho que a foto principal mostra. Nos outros tamanhos sem foto própria aparece "Foto ilustrativa".
+const PHOTO_SHOWS = {
+  vfloc: '1,5 L', motov: '1,5 L', sintrapro: '1,5 L', intense: '500 ml', verse: '500 ml', vertex: '500 ml', extractus: '1,5 L', sanitizante: '1,5 L',
+  glazy: '500 ml', prizm: '500 ml', delet: '500 ml', revox: '500 ml', shiny: '500 ml', rexer: '500 ml', tryon: '500 ml', restaurax: '500 ml',
+  vexus: '500 ml', impact: '1,5 L', acidus: '1,5 L', alumax: '1,5 L', verniz: '1,5 L', izer: '500 ml', strike: '500 ml',
+  carnaubaplus: '500 ml', allinone: '500 ml', v80: '500 ml'
+};
+function photoIsIllustrative(id, size) { return !!PHOTO[id] && !(PHOTO_SIZE[id] && PHOTO_SIZE[id][size]) && !!PHOTO_SHOWS[id] && PHOTO_SHOWS[id] !== size; }
 function photoOf(id, size) { const f = (PHOTO_SIZE[id] && PHOTO_SIZE[id][size]) || PHOTO[id]; return f ? `assets/produtos/${f}.webp` : ''; }
 
 const categoryNames = { lavagem: 'Lavagem', interno: 'Interno', vidros: 'Vidros', pneus: 'Pneus e plásticos', rodas: 'Rodas, motor e limpeza pesada', ceras: 'Ceras e proteção', acessorios: 'Acessórios' };
@@ -246,7 +255,7 @@ function productCard(p) {
   const cur = currentVariant(p);
   return `<article class="product-card reveal visible" data-category="${p.category}" data-shape="${p.shape || ''}" id="prod-${p.id}">
     ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
-    <div class="product-image${photoOf(p.id, cur.size) ? ' has-photo' : ''}">${photoOf(p.id, cur.size) ? `<img src="${photoOf(p.id, cur.size)}" alt="${p.name} ${cur.size}" loading="lazy" decoding="async">` : `<div class="product-bottle" data-label="${shortLabel(p.name)}"></div>`}</div>
+    <div class="product-image${photoOf(p.id, cur.size) ? ' has-photo' : ''}">${photoOf(p.id, cur.size) ? `<img src="${photoOf(p.id, cur.size)}" alt="${p.name} ${cur.size}" loading="lazy" decoding="async">${photoIsIllustrative(p.id, cur.size) ? '<span class="photo-note">Foto ilustrativa</span>' : ''}` : `<div class="product-bottle" data-label="${shortLabel(p.name)}"></div>`}</div>
     <span class="product-category">${categoryNames[p.category]}</span><h3>${p.name}</h3><p class="product-desc">${p.desc}</p>
     <div class="size-chips" role="group" aria-label="Tamanho">${p.variants.map(x => `<button type="button" class="${x.size === cur.size ? 'on' : ''}" onclick="pickSize('${p.id}','${x.size}')">${x.size}</button>`).join('')}</div>
     <div class="product-buy"><strong class="${cur.price == null ? 'consult' : ''}">${priceText(cur)}</strong><button class="add-cart" onclick="addToCart('${p.id}')" aria-label="Adicionar ${p.name} ${cur.size} à sacola">+</button></div></article>`;

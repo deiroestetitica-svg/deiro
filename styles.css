@@ -1490,3 +1490,4 @@ footer {
 .product-image img { position: absolute; left: 10%; top: 6%; width: 80%; height: 88%; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(20, 26, 40, .22)); transition: transform .3s; }
 .product-card:hover .product-image img { transform: translateY(-4px) scale(1.03); }
 .cart-item-thumb img { width: 80%; height: 46px; object-fit: contain; }
+.photo-note { position: absolute; left: 8px; bottom: 8px; font-size: 10px; font-weight: 700; color: #5d6575; background: rgba(255, 255, 255, .85); padding: 3px 7px; border-radius: 99px; }
