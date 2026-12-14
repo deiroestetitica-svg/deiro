@@ -1,7 +1,7 @@
 // Service worker do app DEIRO: guarda as telas para abrir rápido e funcionar sem internet.
 // Os dados (agendamentos) sempre vêm da internet.
-const CACHE = 'deiro-app-v4';
-const SHELL = ['./', './index.html', './app.css', './app.js', './config.js', './pix.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/logo-dark.png'];
+const CACHE = 'deiro-app-v5';
+const SHELL = ['./', './index.html', './app.css', './app.js', './config.js', './pix.js', './manifest.webmanifest', './icons/deiro-192.png', './icons/deiro-512.png', './icons/logo-original.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
