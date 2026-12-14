@@ -879,3 +879,6 @@ body.admin .total-bar {
 .ost-cancelado { background: #fde7e7; color: #b42318; }
 .btn.disabled { opacity: .5; }
 .when small { white-space: nowrap; }
+
+/* logo oficial no topo */
+.brand img { display: block; height: 50px; width: auto; }
